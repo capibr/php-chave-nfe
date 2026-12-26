@@ -9,7 +9,7 @@ use Capibr\Core\Contracts\ReasonCode;
 use Capibr\Core\Exceptions\ValidationException;
 use Capibr\Core\Support\Random;
 
-/** The worked example of the MOC (Manual de Orientação do Contribuinte) of NF-e and NFC-e. */
+/** O exemplo resolvido do MOC (Manual de Orientação do Contribuinte) da NF-e e da NFC-e. */
 const NFE_MOC = '52060433009911002506550120000007800267301615';
 const NFE_MODELS = ['55', '57', '58', '62', '63', '64', '65', '66', '67', '75', '76', '99'];
 
@@ -18,8 +18,8 @@ afterEach(function () {
 });
 
 /**
- * Makes Random::randomInt() return, in order, the low ('min') or high ('max') end of the
- * range it is asked for, then fall back to random_int().
+ * Faz Random::randomInt() devolver, em ordem, a ponta baixa ('min') ou alta ('max') do
+ * intervalo pedido e depois voltar a random_int().
  *
  * @param list<'min'|'max'> $ends
  */

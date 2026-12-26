@@ -13,15 +13,15 @@ use Capibr\Core\Support\Random;
 use Capibr\Cpf\Cpf;
 
 /**
- * Validates, formats, decodes and generates the 44-character access key (chave de acesso)
- * of NF-e, NFC-e, CT-e, CT-e OS, MDF-e, BP-e, GTV-e, NF3e, NFCom, NFAg, NFGas and DC-e.
+ * Valida, formata, decodifica e gera a chave de acesso de 44 caracteres da NF-e, NFC-e,
+ * CT-e, CT-e OS, MDF-e, BP-e, GTV-e, NF3e, NFCom, NFAg, NFGas e DC-e.
  *
- * Checks the length, the characters (letters only in the 12 first positions of the issuer's
- * CNPJ, as the alphanumeric CNPJ allows), the state, the month, the model, the check digit
- * (module 11) and the issuer's CNPJ (through capibr/cnpj) or CPF (through capibr/cpf).
+ * Verifica o tamanho, os caracteres (letras só nas 12 primeiras posições do CNPJ do
+ * emitente, como o CNPJ alfanumérico permite), a UF, o mês, o modelo, o dígito
+ * verificador (módulo 11) e o CNPJ (pelo capibr/cnpj) ou o CPF (pelo capibr/cpf) do emitente.
  *
- * Use it as an object (`(new ChaveNfe($value))->validate()`, with allow and deny lists)
- * or through the static shortcuts, which mirror the TypeScript helpers:
+ * Use como objeto (`(new ChaveNfe($value))->validate()`, com listas de permissão e de bloqueio)
+ * ou pelos atalhos estáticos, que espelham os auxiliares do TypeScript:
  *
  * | PHP                                    | TypeScript                     |
  * | -------------------------------------- | ------------------------------ |
@@ -36,7 +36,7 @@ use Capibr\Cpf\Cpf;
  */
 final class ChaveNfe extends AbstractValidatableDocument
 {
-    /** IBGE codes of the 27 federative units. */
+    /** Códigos IBGE das 27 unidades federativas. */
     private const UFS = [
         '11' => 'RO', '12' => 'AC', '13' => 'AM', '14' => 'RR', '15' => 'PA', '16' => 'AP', '17' => 'TO',
         '21' => 'MA', '22' => 'PI', '23' => 'CE', '24' => 'RN', '25' => 'PB', '26' => 'PE', '27' => 'AL',
@@ -45,9 +45,9 @@ final class ChaveNfe extends AbstractValidatableDocument
     ];
 
     /**
-     * The document models whose access key has this layout, with their name, short identifier
-     * and the size of the numeric code: 8 (cNF after tpEmis), 7 (nSiteAutoriz, then the code) or
-     * 6 (DC-e: tpEmit, nSiteAutoriz, then the code).
+     * Os modelos de documento cuja chave de acesso tem este layout, com nome, identificador
+     * curto e tamanho do código numérico: 8 (cNF depois do tpEmis), 7 (nSiteAutoriz e depois
+     * o código) ou 6 (DC-e: tpEmit, nSiteAutoriz e depois o código).
      */
     private const MODELS = [
         '55' => ['NF-e', 'nfe', 8],
@@ -64,44 +64,44 @@ final class ChaveNfe extends AbstractValidatableDocument
         '99' => ['DC-e', 'dce', 6],
     ];
 
-    /** Validates $value; meta carries the state (uf), the model (type) and isAlphanumeric. */
+    /** Valida $value; meta traz a UF (uf), o modelo (type) e isAlphanumeric. */
     public static function validateValue(string $value): ValidationResult
     {
         return (new self($value))->validate();
     }
 
-    /** True when $value is a valid access key (with or without separators). */
+    /** True quando $value é uma chave de acesso válida (com ou sem separadores). */
     public static function isValidValue(string $value): bool
     {
         return (new self($value))->isValid();
     }
 
-    /** Groups the 44 characters in blocks of 4; anything else comes back without separators. */
+    /** Agrupa os 44 caracteres em blocos de 4; qualquer outro valor volta sem separadores. */
     public static function formatValue(string $value): string
     {
         return (new self($value))->format();
     }
 
-    /** Removes the separators (spaces, '.', '/' and '-') and uppercases the letters. */
+    /** Remove os separadores (espaços em branco, '.', '/' e '-') e põe as letras em maiúsculas. */
     public static function stripValue(string $value): string
     {
         return (new self($value))->strip();
     }
 
-    /** The decoded fields of a valid key (state, date, issuer, model, series, number), else null. */
+    /** Os campos decodificados de uma chave válida (UF, data, emitente, modelo, série, número), ou null. */
     public static function parseValue(string $value): ?ChaveNfeInfo
     {
         return (new self($value))->parse();
     }
 
     /**
-     * Generates a valid access key.
+     * Gera uma chave de acesso válida.
      *
-     * @param string $model The model code ('55', NF-e, by default).
-     * @param bool $formatted When true, returns the key in groups of 4 characters.
-     * @param bool $alphanumeric When true, the issuer is an alphanumeric CNPJ.
+     * @param string $model O código do modelo ('55', NF-e, por padrão).
+     * @param bool $formatted Quando true, devolve a chave em grupos de 4 caracteres.
+     * @param bool $alphanumeric Quando true, o emitente é um CNPJ alfanumérico.
      *
-     * @throws \InvalidArgumentException When $model is not one of the known models.
+     * @throws \InvalidArgumentException Quando $model não é um dos modelos conhecidos.
      */
     public static function generate(string $model = '55', bool $formatted = false, bool $alphanumeric = false): string
     {
@@ -120,7 +120,10 @@ final class ChaveNfe extends AbstractValidatableDocument
         return $formatted ? (new self($key))->format() : $key;
     }
 
-    /** The decoded fields of a valid key, or null. The allow and deny lists are not consulted. */
+    /**
+     * Os campos decodificados de uma chave válida, ou null. As listas de permissão e de
+     * bloqueio não são consultadas.
+     */
     public function parse(): ?ChaveNfeInfo
     {
         if ($this->doValidate() !== null) {
@@ -158,13 +161,14 @@ final class ChaveNfe extends AbstractValidatableDocument
     }
 
     /**
-     * The key keeps letters (alphanumeric CNPJ), so it cannot strip to digits only: removes
-     * the separators (ASCII whitespace, '.', '/' and '-') and uppercases ASCII letters. Any
-     * other character is kept so that validation reports it as invalid_format.
+     * A chave mantém letras (CNPJ alfanumérico), então não dá para reduzi-la a dígitos: remove
+     * os separadores (espaços em branco ASCII, '.', '/' e '-') e põe as letras ASCII em
+     * maiúsculas. Qualquer outro caractere é mantido, para que a validação o aponte como
+     * invalid_format.
      */
     protected function sanitize(string $value): string
     {
-        return preg_replace('/[\s.\-\/]/', '', strtoupper($value)) ?? '';
+        return preg_replace('/[\t\n\x0B\f\r .\-\/]/', '', strtoupper($value)) ?? '';
     }
 
     protected function doValidate(): ?ReasonCode
@@ -174,15 +178,15 @@ final class ChaveNfe extends AbstractValidatableDocument
         if (strlen($value) !== 44) {
             return ReasonCode::WrongLength;
         }
-        // Positions 7 to 18 (the CNPJ body) may hold letters; every other position is a digit.
-        // The value has 44 bytes, so a match of these 44 ASCII characters covers all of it.
+        // As posições 7 a 18 (o corpo do CNPJ) podem ter letras; todas as outras são dígitos.
+        // O valor tem 44 bytes, então um casamento destes 44 caracteres ASCII cobre o valor inteiro.
         if (preg_match('/\d{6}[0-9A-Z]{12}\d{26}/', $value) !== 1) {
             return ReasonCode::InvalidFormat;
         }
         if (!array_key_exists(substr($value, 0, 2), self::UFS)) {
             return ReasonCode::UnknownUf;
         }
-        // Two numeric strings compare as numbers: the month runs from 01 to 12.
+        // Duas strings numéricas são comparadas como números: o mês vai de 01 a 12.
         $month = substr($value, 4, 2);
         if ($month < '01' || $month > '12' || !array_key_exists(substr($value, 20, 2), self::MODELS)) {
             return ReasonCode::InvalidFormat;
@@ -194,7 +198,7 @@ final class ChaveNfe extends AbstractValidatableDocument
         return self::issuerType($value) === null ? ReasonCode::BadCheckDigit : null;
     }
 
-    /** The state, the model ('nfe', 'cte' and so on) and whether the issuer's CNPJ has letters. */
+    /** A UF, o modelo ('nfe', 'cte' e assim por diante) e se o CNPJ do emitente tem letras. */
     protected function extractMeta(string $normalized): DocumentMeta
     {
         return new DocumentMeta(
@@ -204,16 +208,17 @@ final class ChaveNfe extends AbstractValidatableDocument
         );
     }
 
-    /** Groups of 4 characters separated by spaces, as the DANFE prints the key. */
+    /** Grupos de 4 caracteres separados por espaços, como o DANFE imprime a chave. */
     protected function mask(string $stripped): string
     {
         return preg_match('/^[0-9A-Z]{44}$/', $stripped) === 1 ? implode(' ', str_split($stripped, 4)) : $stripped;
     }
 
     /**
-     * Module 11 check digit over the first 43 characters, each valued at its ASCII code minus
-     * 48 (digits are 0 to 9, letters A to Z 17 to 42): weights 2 to 9 from the rightmost
-     * character, starting again at 2; 0 when the remainder is 0 or 1, else 11 minus it.
+     * Dígito verificador de módulo 11 sobre os 43 primeiros caracteres, cada um valendo seu
+     * código ASCII menos 48 (dígitos valem 0 a 9, letras A a Z valem 17 a 42): pesos 2 a 9 a
+     * partir do caractere mais à direita, recomeçando em 2; 0 quando o resto é 0 ou 1, senão
+     * 11 menos o resto.
      */
     private static function checkDigit(string $chars): int
     {
@@ -227,8 +232,8 @@ final class ChaveNfe extends AbstractValidatableDocument
     }
 
     /**
-     * 'cnpj' when positions 7 to 20 are a valid CNPJ, 'cpf' when they are 000 followed by a
-     * valid CPF (the MOC fills a CPF with zeros on the left), else null.
+     * 'cnpj' quando as posições 7 a 20 são um CNPJ válido, 'cpf' quando são 000 seguido de um
+     * CPF válido (o MOC completa o CPF com zeros à esquerda); senão, null.
      *
      * @return 'cnpj'|'cpf'|null
      */

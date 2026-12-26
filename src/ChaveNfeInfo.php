@@ -5,54 +5,54 @@ declare(strict_types=1);
 namespace Capibr\ChaveNfe;
 
 /**
- * Everything the 44 characters of a valid access key say, as {@see ChaveNfe::parse()}
- * returns it.
+ * Tudo o que os 44 caracteres de uma chave de acesso válida dizem, como
+ * {@see ChaveNfe::parse()} devolve.
  *
- * The fields mirror the TypeScript `ChaveNfeInfo` interface; {@see toArray()} gives the same
- * keys and values as the TypeScript object.
+ * Os campos espelham a interface `ChaveNfeInfo` do TypeScript; {@see toArray()} dá as
+ * mesmas chaves e valores do objeto TypeScript.
  *
  * @api
  */
 final readonly class ChaveNfeInfo
 {
     public function __construct(
-        /** The state of the issuer, e.g. 'SP' (from cUF, positions 1 and 2). */
+        /** A UF do emitente, por exemplo 'SP' (do cUF, posições 1 e 2). */
         public string $uf,
-        /** The IBGE code of the state, e.g. '35' (cUF). */
+        /** O código IBGE da UF, por exemplo '35' (cUF). */
         public string $ufCode,
-        /** Year of issue, 2000 plus the two digits of AAMM (positions 3 and 4). */
+        /** Ano de emissão, 2000 mais os dois dígitos do AAMM (posições 3 e 4). */
         public int $year,
-        /** Month of issue, 1 to 12 (positions 5 and 6). */
+        /** Mês de emissão, de 1 a 12 (posições 5 e 6). */
         public int $month,
-        /** The issuer: a 14-character CNPJ, or an 11-digit CPF (positions 7 to 20). */
+        /** O emitente: um CNPJ de 14 caracteres ou um CPF de 11 dígitos (posições 7 a 20). */
         public string $issuer,
-        /** 'cnpj' or 'cpf'. */
+        /** 'cnpj' ou 'cpf'. */
         public string $issuerType,
-        /** The model code, e.g. '55' (mod, positions 21 and 22). */
+        /** O código do modelo, por exemplo '55' (mod, posições 21 e 22). */
         public string $model,
-        /** The model name, e.g. 'NF-e'. */
+        /** O nome do modelo, por exemplo 'NF-e'. */
         public string $modelName,
-        /** The model as a short identifier, e.g. 'nfe' (also meta->type). */
+        /** O modelo como identificador curto, por exemplo 'nfe' (também meta->type). */
         public string $modelType,
-        /** The series, 3 digits (serie, positions 23 to 25). */
+        /** A série, 3 dígitos (serie, posições 23 a 25). */
         public string $series,
-        /** The document number, 9 digits (positions 26 to 34). */
+        /** O número do documento, 9 dígitos (posições 26 a 34). */
         public string $number,
-        /** The form of issue (tpEmis, position 35). */
+        /** A forma de emissão (tpEmis, posição 35). */
         public string $emissionType,
-        /** The authorizer site (nSiteAutoriz) of NFCom, NF3e, NFAg, NFGas and DC-e, else null. */
+        /** O site autorizador (nSiteAutoriz) de NFCom, NF3e, NFAg, NFGas e DC-e; senão, null. */
         public ?string $site,
-        /** The kind of issuer (tpEmit) of the DC-e, else null. */
+        /** O tipo de emitente (tpEmit) da DC-e; senão, null. */
         public ?string $issuerKind,
-        /** The numeric code (cNF and its equivalents): 8 digits, or 7 or 6 in some models. */
+        /** O código numérico (cNF e seus equivalentes): 8 dígitos, ou 7 ou 6 em alguns modelos. */
         public string $numericCode,
-        /** The check digit (cDV, position 44). */
+        /** O dígito verificador (cDV, posição 44). */
         public string $checkDigit,
     ) {
     }
 
     /**
-     * The fields as an array with the TypeScript property names.
+     * Os campos como array, com os nomes de propriedade do TypeScript.
      *
      * @return array{
      *     uf: string,
